@@ -3936,13 +3936,19 @@ function toggleLamp(){if(mode!='ride'||st.eq.bike==5)return;if(lampDead()){R.lam
 </script><script>
 // Client ID бота из BotFather (Login Widget). Allowed URL там же должен совпадать с адресом сайта
 const TG_CLIENT_ID=9104640264;
+// Внутри Telegram (кнопка «Играть» у бота) ник берётся сразу, без окна входа
+(function(){const w=document.createElement("script");w.src="https://telegram.org/js/telegram-web-app.js";w.onload=()=>{try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}};document.head.appendChild(w)})();
 function tgLogin(){
  if(st.name)return toast("Ник уже задан");
- if(!TG_CLIENT_ID)return toast("Бот Telegram не настроен");
+ const wu=window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
+ if(wu&&wu.id){
+  $("rn").value=String(wu.username||wu.first_name||("tg"+wu.id)).slice(0,14);
+  return doReg();
+ }
  const go=()=>{
   if(!window.Telegram||!Telegram.Login)return toast("Telegram не загрузился");
   Telegram.Login.auth({client_id:TG_CLIENT_ID,scope:["profile"]},r=>{
-   if(!r||r.error||!r.user)return toast("Вход отменён");
+   if(!r||r.error||!r.user)return toast("Вход отменён: "+((r&&r.error)||"нет данных")+" | "+location.origin);
    const u=r.user;
    $("rn").value=String(u.preferred_username||u.name||("tg"+(u.id||u.sub||""))).slice(0,14);
    doReg();
